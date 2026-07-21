@@ -222,3 +222,8 @@ __marimo__/
 
 # Project data (kept out of git)
 /data/
+
+# MLflow tracking (local runs, DB, and artifacts)
+mlruns/
+mlartifacts/
+mlflow.db

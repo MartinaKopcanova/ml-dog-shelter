@@ -31,17 +31,35 @@ source .venv/bin/activate
 Once activated, your shell prompt is prefixed with `(.venv)` and `python` /
 `pip` resolve to the environment.
 
-## 3. Install the requirements
+## 3. System dependencies (not installed by pip)
+
+Some packages rely on native libraries that `pip` cannot install. Install these
+**before** the Python requirements.
+
+**`libomp`** — the OpenMP runtime required by `lightgbm`. Without it, `pip
+install` succeeds but `import lightgbm` fails with
+`Library not loaded: @rpath/libomp.dylib`.
+
+**macOS (Homebrew):**
+
+```bash
+brew install libomp
+```
+
+On Linux, the OpenMP runtime (`libgomp`) is typically already present; if not,
+install it via your package manager (e.g. `apt-get install libgomp1`).
+
+## 4. Install the requirements
 
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## 4. Verify the install
+## 5. Verify the install
 
 ```bash
-python -c "import pandas, numpy, sklearn, fastapi; print('OK')"
+python -c "import pandas, numpy, sklearn, fastapi, lightgbm; print('OK')"
 pip list
 ```
 
@@ -61,16 +79,14 @@ accept it so the integrated terminal and notebooks use it. Otherwise, run
 
 ## Notes
 
-- `.venv/` should not be committed. If/when this becomes a git repo, add it to
-  `.gitignore`:
+- `.venv/` is already excluded via `.gitignore` and should not be committed.
 
-  ```bash
-  echo ".venv/" >> .gitignore
-  ```
-
-- `requirements.txt` currently has no version pins, so installs aren't fully
-  reproducible. Once the environment works, you can freeze exact versions:
+- `requirements.txt` is pinned to exact versions (via `pip freeze`) for
+  reproducibility. After adding a new package, refresh the pins with:
 
   ```bash
   pip freeze > requirements.txt
   ```
+
+  Note that native/system dependencies (see step 3) are **not** captured by
+  `pip freeze` — record those here in this file.
